@@ -5,6 +5,7 @@ import { ArticleType } from "@/app/types/article";
 import { EventType } from "@/app/types/event";
 import { IssueType } from "@/app/types/issue";
 import { LayoutInstance } from "../layoutCatalog";
+import { getYouTubeEmbedUrl } from "@/app/utils/youtube";
 
 export default function usePortada(){
   const saveArticles = async (articles: Partial<ArticleType>[], id:string) : Promise<iResponseOne<PageType>> => {
@@ -29,8 +30,14 @@ export default function usePortada(){
   }
 
   const saveVideos = async (videos: Video[], id:string) : Promise<iResponseOne<PageType>> => {
-    console.log("a guardar videos", videos)
-    const {data, error} = await editPage({videos, _id: id});
+    // El carrousel de videos de la portada en el sitio público usa el src tal cual
+    // dentro de un <iframe>, sin normalizar: si no es ya una URL /embed/ de YouTube,
+    // el embed rompe. Normalizamos aquí al guardar para que siempre quede en formato embed.
+    const normalizedVideos = videos.map((video) => ({
+      ...video,
+      src: getYouTubeEmbedUrl(video.src) ?? video.src,
+    }));
+    const {data, error} = await editPage({videos: normalizedVideos, _id: id});
     return {data, error};
   }
 

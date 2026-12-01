@@ -197,6 +197,37 @@ function looksLikeKnownEmbed(html: string): boolean {
   return /twitter-tweet|fb-post|fb-video|instagram-media|<iframe/i.test(html);
 }
 
+// Extraído a componente con nombre propio (en vez de inline en `render:`) para que
+// `react-hooks/rules-of-hooks` reconozca los hooks de abajo como pertenecientes a un
+// componente React real -- `render` como key de objeto no cuenta como tal para el linter.
+function RawEmbedBlock(props: { block: { props: { html: string } } }) {
+  const { block } = props;
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (block.props.html) {
+      loadWidgetsForRawEmbed(block.props.html);
+    }
+  }, [block.props.html]);
+
+  if (!block.props.html) {
+    return (
+      <div style={{ padding: 16, textAlign: 'center', opacity: 0.6 }}>
+        Sin código de embed configurado
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ margin: '16px 0' }}
+      contentEditable={false}
+      dangerouslySetInnerHTML={{ __html: block.props.html }}
+    />
+  );
+}
+
 export const rawEmbedBlockSpec = createReactBlockSpec(
   {
     type: 'raw-embed',
@@ -209,33 +240,7 @@ export const rawEmbedBlockSpec = createReactBlockSpec(
     content: 'none',
   },
   {
-    render: (props) => {
-      const { block } = props;
-      const containerRef = React.useRef<HTMLDivElement>(null);
-
-      React.useEffect(() => {
-        if (block.props.html) {
-          loadWidgetsForRawEmbed(block.props.html);
-        }
-      }, [block.props.html]);
-
-      if (!block.props.html) {
-        return (
-          <div style={{ padding: 16, textAlign: 'center', opacity: 0.6 }}>
-            Sin código de embed configurado
-          </div>
-        );
-      }
-
-      return (
-        <div
-          ref={containerRef}
-          style={{ margin: '16px 0' }}
-          contentEditable={false}
-          dangerouslySetInnerHTML={{ __html: block.props.html }}
-        />
-      );
-    },
+    render: (props) => <RawEmbedBlock {...props} />,
     // Se persiste tal cual lo pegó el usuario, envuelto en un marcador propio para que
     // `parse` pueda reconocer este bloque sin confundirlo con un social-embed/iframe sueltos
     // insertados por los otros bloques.
@@ -254,6 +259,68 @@ export const rawEmbedBlockSpec = createReactBlockSpec(
   }
 );
 
+// Mismo motivo que RawEmbedBlock: componente con nombre propio para que el linter
+// reconozca los hooks, en vez de un arrow function inline bajo la key `render`.
+function SocialEmbedBlock(props: { block: { props: { provider: string; url: string } } }) {
+  const { block } = props;
+  const containerRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (block.props.provider === 'twitter' && block.props.url) {
+      loadTwitterWidgets();
+    }
+    if (block.props.provider === 'facebook' && block.props.url) {
+      loadFacebookWidgets();
+    }
+    if (block.props.provider === 'instagram' && block.props.url) {
+      loadInstagramWidgets();
+    }
+  }, [block.props.provider, block.props.url]);
+
+  if (!block.props.url) {
+    return (
+      <div style={{ padding: 16, textAlign: 'center', opacity: 0.6 }}>
+        Sin URL configurada
+      </div>
+    );
+  }
+
+  switch (block.props.provider) {
+    case 'twitter':
+      return (
+        <div ref={containerRef} style={{ margin: '16px 0' }} contentEditable={false}>
+          <blockquote className="twitter-tweet">
+            <a href={block.props.url}>{block.props.url}</a>
+          </blockquote>
+        </div>
+      );
+    case 'facebook':
+      return (
+        <div ref={containerRef} style={{ margin: '16px 0' }} contentEditable={false}>
+          <div className="fb-post" data-href={block.props.url} data-width="500" />
+        </div>
+      );
+    case 'instagram':
+      return (
+        <div ref={containerRef} style={{ margin: '16px 0' }} contentEditable={false}>
+          <blockquote
+            className="instagram-media"
+            data-instgrm-permalink={block.props.url}
+            data-instgrm-version="14"
+          >
+            <a href={block.props.url}>{block.props.url}</a>
+          </blockquote>
+        </div>
+      );
+    default:
+      return (
+        <div style={{ padding: 16, textAlign: 'center', opacity: 0.6 }}>
+          Red social no soportada
+        </div>
+      );
+  }
+}
+
 export const socialEmbedBlockSpec = createReactBlockSpec(
   {
     type: 'social-embed',
@@ -269,65 +336,7 @@ export const socialEmbedBlockSpec = createReactBlockSpec(
     content: 'none',
   },
   {
-    render: (props) => {
-      const { block } = props;
-      const containerRef = React.useRef<HTMLDivElement>(null);
-
-      React.useEffect(() => {
-        if (block.props.provider === 'twitter' && block.props.url) {
-          loadTwitterWidgets();
-        }
-        if (block.props.provider === 'facebook' && block.props.url) {
-          loadFacebookWidgets();
-        }
-        if (block.props.provider === 'instagram' && block.props.url) {
-          loadInstagramWidgets();
-        }
-      }, [block.props.provider, block.props.url]);
-
-      if (!block.props.url) {
-        return (
-          <div style={{ padding: 16, textAlign: 'center', opacity: 0.6 }}>
-            Sin URL configurada
-          </div>
-        );
-      }
-
-      switch (block.props.provider) {
-        case 'twitter':
-          return (
-            <div ref={containerRef} style={{ margin: '16px 0' }} contentEditable={false}>
-              <blockquote className="twitter-tweet">
-                <a href={block.props.url}>{block.props.url}</a>
-              </blockquote>
-            </div>
-          );
-        case 'facebook':
-          return (
-            <div ref={containerRef} style={{ margin: '16px 0' }} contentEditable={false}>
-              <div className="fb-post" data-href={block.props.url} data-width="500" />
-            </div>
-          );
-        case 'instagram':
-          return (
-            <div ref={containerRef} style={{ margin: '16px 0' }} contentEditable={false}>
-              <blockquote
-                className="instagram-media"
-                data-instgrm-permalink={block.props.url}
-                data-instgrm-version="14"
-              >
-                <a href={block.props.url}>{block.props.url}</a>
-              </blockquote>
-            </div>
-          );
-        default:
-          return (
-            <div style={{ padding: 16, textAlign: 'center', opacity: 0.6 }}>
-              Red social no soportada
-            </div>
-          );
-      }
-    },
+    render: (props) => <SocialEmbedBlock {...props} />,
     // El HTML persistido usa el formato de embed oficial de cada red (data-provider permite
     // reconstruir el bloque al reabrir la nota sin tener que re-detectar el provider, ver `parse`).
     toExternalHTML: (props) => {

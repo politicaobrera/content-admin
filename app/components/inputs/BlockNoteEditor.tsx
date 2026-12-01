@@ -197,7 +197,14 @@ const BlockNoteEditor = forwardRef<BlockNoteEditorHandle, BlockNoteEditorProps>(
     debounce(async () => {
       try {
         const html = await editor.blocksToHTMLLossy();
-        onChange?.(html.replace(/<p><\/p>/g, '<p>&nbsp;</p>'));
+        // blocksToHTMLLossy() nunca exporta un <p></p> vacío de verdad: BlockNote rellena
+        // todo bloque de contenido vacío con el "object replacement character" (U+FFFC,
+        // ver EMPTY_BLOCK_PLACEHOLDER en @blocknote/core) para que el bloque sobreviva el
+        // roundtrip de vuelta a BlockNote -- pero ese HTML también es lo que guardamos y
+        // mostramos en el sitio público/preview, donde nadie limpia ese carácter, y los
+        // navegadores lo muestran como un glyph de caja visible ("￼"). Lo reemplazamos acá
+        // por un espacio en blanco real para que el punto y aparte se vea como línea vacía.
+        onChange?.(html.replace(/￼/g, '&nbsp;'));
       } catch (e) {
         console.error(e);
       }

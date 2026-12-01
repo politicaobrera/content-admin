@@ -17,7 +17,7 @@ const DesktopSidebar:React.FC<DesktopSidebarProps> = ({currentUser}) => {
         md:fixed
         md:inset-y-0
         md:left-0
-        md:z-40
+        md:z-10
         md:w-40
         md:pb-4
         md:overflow-y-auto

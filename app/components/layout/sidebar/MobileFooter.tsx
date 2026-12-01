@@ -14,7 +14,7 @@ const MobileFooter = () => {
         justify-between
         item-center
         w-full
-        z-40
+        z-10
         bottom-0
         border-t-[1px]
         bg-white

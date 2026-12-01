@@ -10,25 +10,34 @@ interface SectionsProviderProps {
   children: React.ReactNode
 }
 
+const RETRY_DELAY_MS = 2000
+
 export function SectionsProvider({ children }: SectionsProviderProps) {
   const [sections, setSections] = useState<Section[]>([]);
 
   useEffect(() => {
+    let cancelled = false
+    let retryTimeout: ReturnType<typeof setTimeout>
+
     const fetchSections = async () => {
       const {data, error} = await getSections();
-      if (error) {
-        console.log("error obteniendo secciones")
+      if (cancelled) return
+
+      if (error || !data) {
+        console.log("error obteniendo secciones, reintentando")
+        retryTimeout = setTimeout(fetchSections, RETRY_DELAY_MS)
         return
       }
-      // TODO tiene que devolver data [] no tiene q ser optativa la data
-      if(!data) {
-        console.log("error obteniendo secciones")
-        return
-      }
+
       setSections(data);
     };
 
     fetchSections();
+
+    return () => {
+      cancelled = true
+      clearTimeout(retryTimeout)
+    }
   }, []);
 
   return (

@@ -20,7 +20,8 @@ const extraOption = [{value: '', label: "Todas"}]
 
 const SectionSelector = ({onChange, currentSection, isClearable = false, showLabel = true}: SectionSelectorProps) => {
   const { sections } = useContext(SectionsContext)
-  const options = extraOption.concat(sections.map(sec => ({value: sec._id, label: sec.name})))
+  const sectionOptions = sections.map(sec => ({value: sec._id, label: sec.name}))
+  const options = isClearable ? extraOption.concat(sectionOptions) : sectionOptions
 
   const getCurrentSecctionValue = (current: Section | string | null) => {
     if (!current) return null

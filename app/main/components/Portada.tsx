@@ -50,12 +50,16 @@ const Portada = async ({searchParams}: PortadaProps) => {
       <section id="portada" className="flex flex-col gap-5 mt-5">
         <PortadaTabs
           articlesTab={
+            <ArticlesSorter
+              newToAdd={ultimasCleaned as Partial<ArticleType>[]}
+              id={id}
+            />
+          }
+          layoutsTab={
+            <LayoutsSorter id={id} />
+          }
+          extrasTab={
             <div className="flex flex-col gap-5">
-              <ArticlesSorter
-                newToAdd={ultimasCleaned as Partial<ArticleType>[]}
-                id={id}
-              />
-              <Separator />
               <BannersSelector
                 id={id}
                 pageName={name}
@@ -73,9 +77,6 @@ const Portada = async ({searchParams}: PortadaProps) => {
                 currentFeaturedIssues={currentFeaturedIssues ?? []}
               />
             </div>
-          }
-          layoutsTab={
-            <LayoutsSorter id={id} />
           }
         />
       </section>

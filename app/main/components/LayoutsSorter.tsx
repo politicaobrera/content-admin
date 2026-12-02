@@ -51,7 +51,7 @@ const LayoutsSorter = ({ id }: LayoutsSorterProps) => {
   // layouts vive en el contexto compartido (PortadaDraftContext) en vez de un useState
   // local, para que ArticlesSorter pueda mostrar el mismo contador de notas
   // necesarias-vs-asignadas sin tener que guardar antes -- mismo patrón que currentArticles
-  const { draftLayouts: layouts, setDraftLayouts: setLayouts } = usePortadaDraft()
+  const { draftArticles: articles, draftLayouts: layouts, setDraftLayouts: setLayouts } = usePortadaDraft()
   // derivado de `layouts`, no estado propio, para no tener que sincronizarlo a mano
   const available = useMemo(() => resolveAvailable(layouts.map((l) => l.slug)), [layouts])
   const [activeId, setActiveId] = useState<string | null>(null)
@@ -146,32 +146,6 @@ const LayoutsSorter = ({ id }: LayoutsSorterProps) => {
         >
           <div className="flex flex-col flex-1">
             <div className="bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
-              <h2 className="text-2xl font-bold">Orden actual</h2>
-            </div>
-            <DroppableColumn id={CURRENT_COLUMN_ID} className="min-h-[200px]">
-              <SortableContext
-                id={CURRENT_COLUMN_ID}
-                items={layouts.map((layout) => layout.instanceId)}
-                strategy={verticalListSortingStrategy}
-              >
-                {layouts.map((instance, idx) => {
-                  const catalogEntry = resolveCatalogEntry(instance.slug)
-                  if (!catalogEntry) return null
-                  return (
-                    <DraggableLayout
-                      key={instance.instanceId}
-                      instance={instance}
-                      catalogEntry={catalogEntry}
-                      idx={idx}
-                      onContextMenu={(e) => setContextMenu({ instanceId: instance.instanceId, anchor: { x: e.clientX, y: e.clientY } })}
-                    />
-                  )
-                })}
-              </SortableContext>
-            </DroppableColumn>
-          </div>
-          <div className="flex flex-col flex-1">
-            <div className="bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
               <h2 className="text-2xl font-bold">Disponibles</h2>
             </div>
             <DroppableColumn id={AVAILABLE_COLUMN_ID} className="min-h-[200px]">
@@ -197,6 +171,32 @@ const LayoutsSorter = ({ id }: LayoutsSorterProps) => {
               </p>
             )}
           </div>
+          <div className="flex flex-col flex-1">
+            <div className="bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
+              <h2 className="text-2xl font-bold">Diseño actual</h2>
+            </div>
+            <DroppableColumn id={CURRENT_COLUMN_ID} className="min-h-[200px]">
+              <SortableContext
+                id={CURRENT_COLUMN_ID}
+                items={layouts.map((layout) => layout.instanceId)}
+                strategy={verticalListSortingStrategy}
+              >
+                {layouts.map((instance, idx) => {
+                  const catalogEntry = resolveCatalogEntry(instance.slug)
+                  if (!catalogEntry) return null
+                  return (
+                    <DraggableLayout
+                      key={instance.instanceId}
+                      instance={instance}
+                      catalogEntry={catalogEntry}
+                      idx={idx}
+                      onContextMenu={(e) => setContextMenu({ instanceId: instance.instanceId, anchor: { x: e.clientX, y: e.clientY } })}
+                    />
+                  )
+                })}
+              </SortableContext>
+            </DroppableColumn>
+          </div>
           <DragOverlay>
             {activeItem ? (
               <div className="bg-white p-4 rounded-md shadow-md my-2 text-slate-950 border-2 border-black">
@@ -210,13 +210,27 @@ const LayoutsSorter = ({ id }: LayoutsSorterProps) => {
             <h2 className="text-2xl font-bold">Previsualización</h2>
           </div>
           <div className="flex flex-col gap-2 p-2 mt-1">
-            {layouts.map((instance) => {
-              const catalogEntry = resolveCatalogEntry(instance.slug)
-              if (!catalogEntry) return null
-              return (
-                <LayoutSchematicPreview key={instance.instanceId} slug={catalogEntry.slug} label={catalogEntry.label} />
-              )
-            })}
+            {(() => {
+              // mismo cálculo secuencial que LayoutFactory en el sitio público: cada
+              // instancia de layout consume, en orden, los próximos `articleCount`
+              // artículos del orden actual -- así el preview muestra la miniatura real
+              // que va a caer en cada posición
+              let currentIndex = 0
+              return layouts.map((instance) => {
+                const catalogEntry = resolveCatalogEntry(instance.slug)
+                if (!catalogEntry) return null
+                const layoutArticles = articles.slice(currentIndex, currentIndex + catalogEntry.articleCount)
+                currentIndex += catalogEntry.articleCount
+                return (
+                  <LayoutSchematicPreview
+                    key={instance.instanceId}
+                    slug={catalogEntry.slug}
+                    label={catalogEntry.label}
+                    articles={layoutArticles}
+                  />
+                )
+              })
+            })()}
           </div>
         </div>
       </div>

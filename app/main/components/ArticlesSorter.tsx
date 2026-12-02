@@ -43,6 +43,11 @@ const ArticlesSorter = ({ newToAdd, id }: ArticlesSorterProps) => {
   const [newToAddArticlesRaw, setNewToAddArticles] = useState(addIDToArticles(newToAdd));
   const [activeItem, setActiveItem] = useState<ArticleWithID|null>(null);
   const [contextMenu, setContextMenu] = useState<{ articleId: number; anchor: { x: number; y: number } } | null>(null);
+  // controla dónde cae una nota al arrastrarla de una columna a la otra (no afecta
+  // reordenar dentro de la misma columna, eso siempre respeta la posición de drop) --
+  // 'top' es el comportamiento de siempre; 'bottom' es para el caso raro de querer
+  // rellenar el final de "Orden actual" (ej. notas menos importantes al final de un layout)
+  const [crossColumnInsertAt, setCrossColumnInsertAt] = useState<'top' | 'bottom'>('top');
 
   // newToAdd solo se usa para el mount inicial de useState -- sin este efecto, tras
   // guardar y hacer router.refresh() (que trae "últimas notas" ya recalculado contra
@@ -170,18 +175,14 @@ const ArticlesSorter = ({ newToAdd, id }: ArticlesSorterProps) => {
         });
       }
     } else {
+      const insertItem = <T,>(curr: T[], item: T): T[] =>
+        crossColumnInsertAt === 'top' ? [item, ...curr] : [...curr, item];
 
       if (activeList === 'current') {
-        setNewToAddArticles((curr) => [
-          currentArticles.find((item) => item.id === active.id)!,
-          ...curr,
-        ]);
+        setNewToAddArticles((curr) => insertItem(curr, currentArticles.find((item) => item.id === active.id)!));
         setCurrentArticles((curr) => curr.filter((item) => item.id !== active.id));
       } else {
-        setCurrentArticles((curr) => [
-          newToAddArticles.find((item) => item.id === active.id)!,
-          ...curr,
-        ]);
+        setCurrentArticles((curr) => insertItem(curr, newToAddArticles.find((item) => item.id === active.id)!));
         setNewToAddArticles((curr) => curr.filter((item) => item.id !== active.id));
       }
     }
@@ -195,6 +196,25 @@ const ArticlesSorter = ({ newToAdd, id }: ArticlesSorterProps) => {
         excludeArticleIds={[...currentArticles, ...newToAddArticles].map((article) => article.id)}
         onAddArticle={handleAddSearchedArticle}
       />
+      <div className="flex items-center gap-2 text-sm text-gray-600">
+        <span>Al arrastrar entre columnas, insertar en:</span>
+        <div className="inline-flex rounded-md border border-gray-300 overflow-hidden">
+          <button
+            type="button"
+            onClick={() => setCrossColumnInsertAt('top')}
+            className={`px-2 py-1 ${crossColumnInsertAt === 'top' ? 'bg-gray-700 text-white' : 'bg-white text-gray-600'}`}
+          >
+            Arriba
+          </button>
+          <button
+            type="button"
+            onClick={() => setCrossColumnInsertAt('bottom')}
+            className={`px-2 py-1 ${crossColumnInsertAt === 'bottom' ? 'bg-gray-700 text-white' : 'bg-white text-gray-600'}`}
+          >
+            Abajo
+          </button>
+        </div>
+      </div>
       <div className="flex gap-10">
         <DndContext
           // closestCenter compara centros geometricos -- con "Orden actual" vacio (area

@@ -22,7 +22,7 @@ const VideoPreviewPlayer = ({ url, title }: VideoPreviewPlayerProps) => {
   const embedUrl = getYouTubeEmbedUrl(trimmedUrl)
 
   return (
-    <div className="aspect-video w-full overflow-hidden rounded-md bg-black">
+    <div className="aspect-video w-full min-w-0 overflow-hidden rounded-md bg-black">
       {embedUrl ? (
         <iframe
           key={embedUrl}

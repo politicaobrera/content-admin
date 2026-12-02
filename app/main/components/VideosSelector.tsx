@@ -92,7 +92,7 @@ const VideosSelector = ({id, current}: VideosSelectorProps) => {
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {[1, 2, 3, 4].map((num) => (
-            <div key={num} className="flex flex-col gap-2 rounded-md border-2 border-gray-200 p-3">
+            <div key={num} className="flex flex-col gap-2 rounded-md border-2 border-gray-200 p-3 min-w-0">
               <span className="text-sm font-semibold text-gray-700">Video {num}</span>
               <VideoPreviewPlayer
                 url={watch(`url${num}`)}

@@ -43,6 +43,7 @@ function DraggableArticle({ article, idx, showIndex = true, onContextMenu }: Dra
         border-solid
         border-2
         flex
+        min-w-0
         border-black
         my-1
       "
@@ -63,7 +64,7 @@ function DraggableArticle({ article, idx, showIndex = true, onContextMenu }: Dra
         </div>
       )}
       <ImageThumb image={article.image}/>
-      <div 
+      <div
         className="
           font-bold
           text-md
@@ -72,6 +73,7 @@ function DraggableArticle({ article, idx, showIndex = true, onContextMenu }: Dra
           break-words
           overflow-hidden
           w-full
+          min-w-0
         "
         style={article.section && {backgroundColor: article.section?.style?.backgroundColor ?? 'white', color: article.section?.style?.color ?? 'black'}}
       >

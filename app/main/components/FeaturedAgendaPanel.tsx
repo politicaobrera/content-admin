@@ -167,7 +167,7 @@ const FeaturedAgendaPanel = ({ id, currentFeaturedEvents, currentFeaturedIssues 
                 className="flex items-center gap-2 border-l-4 border-black bg-gray-100 px-2 py-1"
               >
                 <ImageThumb image={event.image ? { src: event.image } : undefined} />
-                <span className="font-semibold flex-1 text-gray-900">{formatEventLabel(event)}</span>
+                <span className="font-semibold flex-1 min-w-0 truncate text-gray-900">{formatEventLabel(event)}</span>
                 {isEventExpired(event) && (
                   <span className="text-xs font-bold text-red-700 bg-red-100 rounded px-1.5 py-0.5 shrink-0">
                     Vencido
@@ -205,7 +205,7 @@ const FeaturedAgendaPanel = ({ id, currentFeaturedEvents, currentFeaturedIssues 
                       className="flex items-center gap-2 border-2 border-black rounded-md p-1 w-full text-left disabled:opacity-50 enabled:hover:bg-gray-100"
                     >
                       <ImageThumb image={event.image ? { src: event.image } : undefined} />
-                      <span className="font-semibold flex-1 text-gray-900">{formatEventLabel(event)}</span>
+                      <span className="font-semibold flex-1 min-w-0 truncate text-gray-900">{formatEventLabel(event)}</span>
                       <span className="underline text-sm text-gray-900 shrink-0">
                         {alreadyAdded ? 'Agregado' : 'Destacar'}
                       </span>
@@ -228,7 +228,7 @@ const FeaturedAgendaPanel = ({ id, currentFeaturedEvents, currentFeaturedIssues 
                 className="flex items-center gap-2 border-l-4 border-black bg-gray-100 px-2 py-1"
               >
                 <ImageThumb image={issue.coverImage} />
-                <span className="font-semibold flex-1 text-gray-900">{formatIssueLabel(issue)}</span>
+                <span className="font-semibold flex-1 min-w-0 truncate text-gray-900">{formatIssueLabel(issue)}</span>
                 <button type="button" className="underline text-sm text-gray-900" onClick={() => handleRemoveIssue(issue)}>
                   Quitar
                 </button>

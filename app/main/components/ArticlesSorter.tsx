@@ -215,7 +215,7 @@ const ArticlesSorter = ({ newToAdd, id }: ArticlesSorterProps) => {
           </button>
         </div>
       </div>
-      <div className="flex gap-10">
+      <div className="flex gap-10 overflow-x-auto">
         <DndContext
           // closestCenter compara centros geometricos -- con "Orden actual" vacio (area
           // grande sin items propios) pierde contra los items de "Ultimas notas" que
@@ -226,7 +226,7 @@ const ArticlesSorter = ({ newToAdd, id }: ArticlesSorterProps) => {
           onDragEnd={handleDragEnd}
           onDragStart={handleDragStart}
         >
-          <div className=" flex flex-col">
+          <div className="flex flex-col flex-1 min-w-0">
             <div className=" bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
               <h2 className="text-2xl font-bold">Orden actual</h2>
             </div>
@@ -247,7 +247,7 @@ const ArticlesSorter = ({ newToAdd, id }: ArticlesSorterProps) => {
               </SortableContext>
             </DroppableColumn>
           </div>
-          <div className=" flex flex-col">
+          <div className="flex flex-col flex-1 min-w-0">
             <div className=" bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
               <h2 className="text-2xl font-bold">Últimas notas</h2>
             </div>

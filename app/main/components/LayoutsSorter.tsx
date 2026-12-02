@@ -137,14 +137,14 @@ const LayoutsSorter = ({ id }: LayoutsSorterProps) => {
   const contextMenuCatalogEntry = contextMenuInstance ? resolveCatalogEntry(contextMenuInstance.slug) : null
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex gap-10">
+    <div className="flex flex-col gap-5 min-w-0">
+      <div className="flex gap-10 overflow-x-auto">
         <DndContext
           collisionDetection={closestCenter}
           onDragEnd={handleDragEnd}
           onDragStart={handleDragStart}
         >
-          <div className="flex flex-col flex-1">
+          <div className="flex flex-col flex-1 min-w-0">
             <div className="bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
               <h2 className="text-2xl font-bold">Disponibles</h2>
             </div>
@@ -171,7 +171,7 @@ const LayoutsSorter = ({ id }: LayoutsSorterProps) => {
               </p>
             )}
           </div>
-          <div className="flex flex-col flex-1">
+          <div className="flex flex-col flex-1 min-w-0">
             <div className="bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
               <h2 className="text-2xl font-bold">Diseño actual</h2>
             </div>
@@ -205,7 +205,7 @@ const LayoutsSorter = ({ id }: LayoutsSorterProps) => {
             ) : null}
           </DragOverlay>
         </DndContext>
-        <div className="flex flex-col flex-1">
+        <div className="flex flex-col flex-1 min-w-0">
           <div className="bg-gray-200 text-center border-gray-400 border-solid border-2 rounded-md">
             <h2 className="text-2xl font-bold">Previsualización</h2>
           </div>

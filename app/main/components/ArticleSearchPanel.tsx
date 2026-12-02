@@ -135,8 +135,8 @@ const ArticleSearchPanel = ({ excludeArticleIds, onAddArticle }: ArticleSearchPa
               onClick={() => onAddArticle(article)}
             >
               <ImageThumb image={article.image} />
-              <span className="font-semibold">{article.title}</span>
-              <span className="ml-auto text-sm text-gray-500">#{article.articleId}</span>
+              <span className="font-semibold flex-1 min-w-0 truncate">{article.title}</span>
+              <span className="text-sm text-gray-500 shrink-0">#{article.articleId}</span>
             </li>
           ))}
         </ul>

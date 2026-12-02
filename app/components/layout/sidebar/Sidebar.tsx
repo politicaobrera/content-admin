@@ -14,10 +14,7 @@ async function Sidebar({
         <DesktopSidebar currentUser={user} />
         <MobileFooter />
       </>}
-      {/* flex-1 min-w-0: sin min-w-0 un hijo flex no respeta el ancho disponible y
-          puede empujar todo el layout a desbordar horizontalmente si su contenido
-          interno (ej. un grid ancho) pide más espacio del que hay */}
-      <div className="flex-1 min-w-0">
+      <div className="flex-1 min-w-0 md:ml-40">
         {children}
       </div>
     </main>

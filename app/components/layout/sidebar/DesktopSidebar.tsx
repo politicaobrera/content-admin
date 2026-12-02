@@ -14,11 +14,12 @@ const DesktopSidebar:React.FC<DesktopSidebarProps> = ({currentUser}) => {
     <div
       className="
         hidden
-        md:fixed
-        md:inset-y-0
-        md:left-0
+        md:sticky
+        md:top-0
         md:z-10
         md:w-40
+        md:shrink-0
+        md:h-screen
         md:pb-4
         md:overflow-y-auto
         md:border-r-[1px]

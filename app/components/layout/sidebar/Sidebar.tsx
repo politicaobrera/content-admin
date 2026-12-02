@@ -14,7 +14,7 @@ async function Sidebar({
         <DesktopSidebar currentUser={user} />
         <MobileFooter />
       </>}
-      <div className="flex-1 min-w-0 md:ml-40">
+      <div className="flex-1 min-w-0">
         {children}
       </div>
     </main>

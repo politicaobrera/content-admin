@@ -32,6 +32,7 @@ export const LAYOUT_CATALOG: LayoutCatalogEntry[] = [
     repeatable: true,
   },
   { slug: "split-feature-5", label: "Split editorial (5 notas)", articleCount: 5 },
+  { slug: "final-notes-bag-48", label: "Bolsa de notas (48 notas)", articleCount: 48 },
 ]
 
 export const DEFAULT_LAYOUT_ORDER = [

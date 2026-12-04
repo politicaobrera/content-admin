@@ -1,21 +1,28 @@
 'use client'
 
 import dynamic from 'next/dynamic'
-import { WorkChapterType } from '@/app/types/work'
+import { ChapterType } from '@/app/types/chapter'
 
 const BlockNoteEditor = dynamic(() => import('@/app/components/inputs/BlockNoteEditor'), { ssr: false })
 
 interface ChapterEditorProps {
-  chapters: WorkChapterType[]
-  onChange: (chapters: WorkChapterType[]) => void
+  chapters: ChapterType[]
+  onChange: (chapters: ChapterType[]) => void
+  // Work no usa author/publishDate por capítulo (la atribución ya está a nivel de la
+  // obra entera) -- Issue sí, porque cada nota transcripta de una revista puede ser de
+  // un autor y fecha distintos dentro del mismo número. Oculto por default para no
+  // agregar campos sin sentido al form de Work.
+  showAuthorAndDate?: boolean
 }
 
-// mismo criterio de "lista editable controlada por el padre" que KeyIdeasEditor
-// (articles), pero cada item es un capítulo completo (título + contenido rico) en vez
-// de un string -- sin drag-and-drop: el orden se edita como número, igual que ya lo
-// usa el scraper (deja huecos de a 1000 por página para poder reordenar a mano)
-const ChapterEditor = ({ chapters, onChange }: ChapterEditorProps) => {
-  const handleChangeField = (index: number, field: 'title' | 'order', value: string | number) => {
+// Compartido entre WorkForm e IssueForm (ver content-server/src/models/work.model.ts,
+// ChapterSchema reusado en issue.model.ts) -- mismo criterio de "lista editable
+// controlada por el padre" que KeyIdeasEditor (articles), pero cada item es un capítulo
+// completo (título + contenido rico) en vez de un string -- sin drag-and-drop: el orden
+// se edita como número, igual que ya lo usa el scraper (deja huecos de a 1000 por
+// página para poder reordenar a mano)
+const ChapterEditor = ({ chapters, onChange, showAuthorAndDate = false }: ChapterEditorProps) => {
+  const handleChangeField = (index: number, field: 'title' | 'order' | 'author' | 'publishDate', value: string | number) => {
     const updated = [...chapters]
     updated[index] = { ...updated[index], [field]: value }
     onChange(updated)
@@ -72,6 +79,29 @@ const ChapterEditor = ({ chapters, onChange }: ChapterEditorProps) => {
               Quitar
             </button>
           </div>
+          {showAuthorAndDate && (
+            <div className="flex items-end gap-2">
+              <div className="flex-1">
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Autor (texto libre)</label>
+                <input
+                  type="text"
+                  className="w-full border-2 p-1 text-gray-900"
+                  value={chapter.author ?? ''}
+                  onChange={(e) => handleChangeField(originalIndex, 'author', e.target.value)}
+                  placeholder="Nombre del autor de esta nota..."
+                />
+              </div>
+              <div className="w-48">
+                <label className="block text-xs font-semibold text-gray-700 mb-1">Fecha de publicación</label>
+                <input
+                  type="date"
+                  className="w-full border-2 p-1 text-gray-900"
+                  value={chapter.publishDate ?? ''}
+                  onChange={(e) => handleChangeField(originalIndex, 'publishDate', e.target.value)}
+                />
+              </div>
+            </div>
+          )}
           <BlockNoteEditor
             id={`chapter-${originalIndex}`}
             initialHTML={chapter.content}

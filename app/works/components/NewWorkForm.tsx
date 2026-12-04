@@ -20,6 +20,7 @@ import createWork from "@/app/actions/data/works/createWork"
 
 const LICENSE_OPTIONS: { value: WorkType['license']; label: string }[] = [
   { value: "dominio-publico", label: "Dominio público" },
+  { value: "cc-by", label: "CC BY" },
   { value: "cc-by-sa", label: "CC BY-SA" },
 ]
 

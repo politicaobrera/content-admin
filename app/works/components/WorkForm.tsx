@@ -22,7 +22,7 @@ import { TagType } from "@/app/types/tag"
 import { OptionType } from "@/app/types/select"
 import { WorkChapterType, WorkKind, WorkType } from "@/app/types/work"
 import useWork from "../hooks/useWork"
-import ChapterEditor from "./ChapterEditor"
+import ChapterEditor from "@/app/components/chapters/ChapterEditor"
 import WorkPdfUpload, { WorkPdfUploadHandle } from "./WorkPdfUpload"
 
 interface WorkFormProps {
@@ -40,6 +40,7 @@ const KIND_OPTIONS: { value: WorkKind; label: string }[] = [
 
 const LICENSE_OPTIONS: { value: WorkType['license']; label: string }[] = [
   { value: "dominio-publico", label: "Dominio público" },
+  { value: "cc-by", label: "CC BY" },
   { value: "cc-by-sa", label: "CC BY-SA" },
 ]
 

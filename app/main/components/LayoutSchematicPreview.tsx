@@ -163,11 +163,11 @@ function LayoutBoxes({ slug, articles }: { slug: string; articles: ArticleWithID
           </div>
         </div>
       )
-    // grilla simple de 48 (3 columnas, como en desktop -- el esquema no reproduce el
+    // grilla simple de 48 (4 columnas, como en desktop -- el esquema no reproduce el
     // responsive real de 2/1 columnas de tablet/mobile, solo el bulk de notas)
     case "final-notes-bag-48":
       return (
-        <div className="grid grid-cols-3 gap-1 w-full">
+        <div className="grid grid-cols-4 gap-1 w-full">
           {Array.from({ length: 48 }).map((_, i) => (
             <ArticleBox key={i} article={at(i)} className="h-6 w-full" />
           ))}

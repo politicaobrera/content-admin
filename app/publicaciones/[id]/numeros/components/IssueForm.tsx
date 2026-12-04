@@ -16,8 +16,10 @@ import Separator from "@/app/components/layout/Separator"
 import ActionButtonsContainer from "@/app/components/layout/ActionButtonsContainer"
 import { IssueStatus, IssueType } from "@/app/types/issue"
 import { ArticleType } from "@/app/types/article"
+import { ChapterType } from "@/app/types/chapter"
 import { ResourceOrigin, ResourceSourceType } from "@/app/types/resource"
 import ResourceSelector, { ResourceSelectorHandle } from "@/app/resources/components/ResourceSelector"
+import ChapterEditor from "@/app/components/chapters/ChapterEditor"
 import useIssue from "../hooks/useIssue"
 import IssueArticleSelector from "./IssueArticleSelector"
 
@@ -42,6 +44,7 @@ const IssueForm:React.FC<IssueFormProps> = ({publicationId, publicationSlug, iss
   const router = useRouter()
   const [loading, setLoading] = useState<boolean>(false)
   const [currentArticles, setCurrentArticles] = useState<Partial<ArticleType>[]>(issue?.articles ?? [])
+  const [currentChapters, setCurrentChapters] = useState<ChapterType[]>(issue?.chapters ?? [])
   const coverImageRef = useRef<ResourceSelectorHandle>(null)
   const pdfRef = useRef<ResourceSelectorHandle>(null)
   const {create, edit} = useIssue();
@@ -84,6 +87,7 @@ const IssueForm:React.FC<IssueFormProps> = ({publicationId, publicationSlug, iss
         coverImage: coverImageSrc ? {src: coverImageSrc, caption: coverImageCaption} : undefined,
         pdfUrl,
         articles: currentArticles.map(a => ({_id: a._id})),
+        chapters: currentChapters,
       }
     )
 
@@ -259,6 +263,20 @@ const IssueForm:React.FC<IssueFormProps> = ({publicationId, publicationSlug, iss
             currentArticles={currentArticles}
             onChange={setCurrentArticles}
           />
+          <Separator />
+          <div className="flex flex-col gap-2">
+            <h5>Notas transcriptas (opcional)</h5>
+            <p className="text-sm text-gray-600">
+              Para contenido digitalizado de un facsímil escaneado que no tiene un Article
+              propio detrás (a diferencia de las notas de arriba, que son artículos reales
+              ya publicados en el sitio).
+            </p>
+            <ChapterEditor
+              chapters={currentChapters}
+              onChange={setCurrentChapters}
+              showAuthorAndDate
+            />
+          </div>
           <Separator />
           <ActionButtonsContainer>
             <Button

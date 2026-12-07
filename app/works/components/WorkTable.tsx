@@ -32,7 +32,7 @@ const WorkTable = ({ works, meta }: WorkTableProps) => {
     perPage: parseInt(searchParams.get('perPage') || String(meta?.perPage) || '30', 10)
   });
 
-  const totalPages = Math.ceil(meta?.totalPages || 1 / pagination.perPage);
+  const totalPages = meta?.totalPages || 1;
 
   // debounce para no navegar en cada tecla tipeada
   useEffect(() => {

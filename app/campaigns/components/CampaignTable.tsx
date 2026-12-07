@@ -33,7 +33,7 @@ const CampaignTable = ({ campaigns, meta }: CampaignTableProps) => {
     perPage: parseInt(searchParams.get('perPage') || String(meta?.perPage) || '30', 10)
   });
 
-  const totalPages = Math.ceil(meta?.totalPages || 1 / pagination.perPage);
+  const totalPages = meta?.totalPages || 1;
 
   useEffect(() => {
     const timeout = setTimeout(() => handleFilterSubmit(), 350);

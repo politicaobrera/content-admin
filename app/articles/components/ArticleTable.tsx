@@ -59,7 +59,7 @@ const ArticlesTable = ({ articles, meta }: ArticlesTableProps) => {
     page: parseInt(searchParams.get('page') || String(meta?.page) || '1', 10),
     perPage: parseInt(searchParams.get('perPage') || String(meta?.perPage) || '50', 10)
   });
-  const totalPages = Math.ceil(meta?.total || 1 / pagination.perPage);
+  const totalPages = Math.ceil((meta?.total || 1) / pagination.perPage);
 
   // debounce para no navegar en cada tecla tipeada
   useEffect(() => {

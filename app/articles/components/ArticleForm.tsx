@@ -88,7 +88,7 @@ const ArticleForm:React.FC<ArticleFormProps> = ({article}) => {
     }
   } = useForm<FieldValues>({
     defaultValues:{
-      title: article.title,
+      title: article.title || "",
       volanta: article.volanta || "",
       subhead: article.subhead || "",
       //content: article.content || "",
@@ -99,7 +99,7 @@ const ArticleForm:React.FC<ArticleFormProps> = ({article}) => {
     // una nota publicada no puede quedar sin título/sección/contenido -- el server
     // también lo valida, pero se corta aquí para no esperar el roundtrip
     const isPublished = article.status === ArticleStatus.Published
-    const missingRequiredFields = !currentSection?._id || payload.title.trim() === "" || currentContent.trim() === ""
+    const missingRequiredFields = !currentSection?._id || (payload.title ?? "").trim() === "" || currentContent.trim() === ""
     if (isPublished && missingRequiredFields) {
       toast.error("Esta nota está publicada: no se le puede quitar título, sección o contenido")
       return
@@ -164,7 +164,7 @@ const ArticleForm:React.FC<ArticleFormProps> = ({article}) => {
   };
 
   const currentValues = watch() as ArticleType
-  const isNotReadyForPublish = !currentSection?._id || currentValues.title.trim() === "" || currentContent.trim() === ""
+  const isNotReadyForPublish = !currentSection?._id || (currentValues.title ?? "").trim() === "" || currentContent.trim() === ""
 
   const draftSnapshot: ArticleDraftFields = {
     title: currentValues.title ?? "",

@@ -205,6 +205,18 @@ dry-run de alguna reporta todo salteado por "no-genérica", revisar a mano con c
 `content-server/scripts/import-archivo-tapas.ts` — hace todo el scraping real (parseo de
 HTML confirmado y probado contra las 4 colecciones, ver tabla arriba) y queda listo para:
 
+**Actualizado 2026-12-04: ahora también backfillea `publishDate`**, no solo la tapa.
+Pedido del usuario al notar que nuestras 4 publicaciones no muestran fecha de
+publicación del número — confirmado con curl que el campo está vacío en los 4 casos, y
+que el sitio público (`politicaobrera-reloaded/src/templates/publicacion.tsx`) ya
+renderiza `issue.publishDate` condicionalmente (`issue.publishDate ? ... : ""`), así que
+es puro backfill de dato, sin ningún cambio de código necesario del lado del front.
+Probado con un script de prueba aislado: 0 casos sin fecha parseable en las 4
+colecciones (el `.met` de cada ítem siempre trae fecha ISO completa `YYYY-MM-DD`,
+incluso en los casos sin tapa de `internacionalismo-edm` y en "EDM Digital"). Tapa y
+fecha son backfills INDEPENDIENTES en el script -- un `Issue` puede necesitar uno, el
+otro, ambos, o ninguno; nunca pisa un `publishDate` ya cargado.
+
 ```bash
 # dry-run (no escribe nada, solo loguea qué haría) -- correr esto primero
 npx ts-node scripts/import-archivo-tapas.ts

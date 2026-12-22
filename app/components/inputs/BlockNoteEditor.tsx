@@ -48,7 +48,35 @@ const BlockNoteEditor = forwardRef<BlockNoteEditorHandle, BlockNoteEditorProps>(
       editor: {
         style: 'min-height: 200px;',
       },
-    }
+    },
+    // Texto pegado desde Word/Google Docs trae "color"/"background-color" inline en
+    // cada <span>/<p> (el color real del documento original, ej. negro) -- queda
+    // guardado tal cual en el HTML de la nota y en el sitio público (que no controla
+    // ese estilo inline, solo el tema) se vuelve invisible en modo oscuro (texto negro
+    // sobre fondo negro). Se limpia acá, al pegar, en vez de depender de reprocesar
+    // notas ya publicadas (ver también override de "color: inherit" en nota.tsx del
+    // sitio público, que cubre el contenido que ya quedó guardado con este problema).
+    //
+    // No se puede lograr pasándole un ClipboardEvent propio a defaultPasteHandler --
+    // internamente sigue leyendo del `event` original capturado por closure (ver
+    // pasteExtension.ts de @blocknote/core), así que para el caso HTML se llama
+    // directo a editor.pasteHTML() con el HTML ya sanitizado, y se delega al default
+    // solo para los demás formatos (texto plano, markdown, archivos, etc.)
+    pasteHandler: ({ event, editor, defaultPasteHandler }) => {
+      const html = event.clipboardData?.getData('text/html');
+      if (!html) return defaultPasteHandler();
+
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll<HTMLElement>('[style]').forEach((el) => {
+        el.style.removeProperty('color');
+        el.style.removeProperty('background-color');
+        el.style.removeProperty('background');
+        if (!el.getAttribute('style')) el.removeAttribute('style');
+      });
+
+      editor.pasteHTML(doc.body.innerHTML);
+      return true;
+    },
   });
 
   // ultimo bloque donde el cursor estuvo parado dentro del editor -- se actualiza en

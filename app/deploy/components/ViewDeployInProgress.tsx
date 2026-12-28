@@ -1,7 +1,6 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { useRouter } from "next/navigation"
 import useDeploy from "../hooks/useDeploy"
 import useArticle from "@/app/articles/hooks/useArticle"
 import { toast } from "react-hot-toast"
@@ -15,9 +14,9 @@ interface ViewDeployInProgressProps {
 const ViewDeployInProgress = ({ runId }: ViewDeployInProgressProps) => {
     const [jobs, setJobs] = useState<Job[]>([])
     const [loading, setLoading] = useState(true)
+    const [completed, setCompleted] = useState(false)
     const {getProcess, getRun} = useDeploy()
     const {markPublishedSynced} = useArticle()
-    const router = useRouter()
     const handledCompletionRef = useRef(false)
 
     const fetchProgress = useCallback(async () => {
@@ -53,8 +52,13 @@ const ViewDeployInProgress = ({ runId }: ViewDeployInProgressProps) => {
           toast.success("Deploy exitoso: se actualizó el estado de las notas publicadas con cambios pendientes");
         }
       }
-      router.refresh();
-    }, [runId, getRun, markPublishedSynced, router]);
+      // antes se llamaba router.refresh() acá para que "Procesos anteriores" (Server
+      // Component) mueva este run a completado -- pero eso dispara una transición de
+      // navegación cada vez que el polling detecta el final del deploy, y mientras esa
+      // transición está en vuelo (esperando el RSC payload) los clicks en el sidebar
+      // quedan en cola y parecen no responder. Se resuelve localmente en su lugar.
+      setCompleted(true);
+    }, [runId, getRun, markPublishedSynced]);
 
     useEffect(() => {
       fetchProgress();
@@ -71,6 +75,11 @@ const ViewDeployInProgress = ({ runId }: ViewDeployInProgressProps) => {
     return (
       <div className="flex flex-col gap-4">
         <h2 className="text-2xl font-bold">Proceso Actual</h2>
+        {completed && (
+          <p className="text-green-700 font-semibold">
+            ✅ Proceso completado. Podés ver el resultado en &quot;Procesos anteriores&quot; recargando la página.
+          </p>
+        )}
         {/* <h3>📊 Progreso del Workflow</h3> */}
         {jobs.map((job) => (
           <div key={job.id} className="flex flex-col gap-2">

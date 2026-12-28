@@ -59,6 +59,13 @@ const AuthorSelector = ({onChange, authors, descriptions}: AuthorSelectorProps) 
     setCurrentDescriptions(newDescriptions)
   }
 
+  const handleRemoveAuthor = (author:AuthorType) => {
+    const indice = currentAuthors.findIndex(ca => ca._id === author._id)
+    if (indice === -1) return
+    setCurrentAuthors(prev => prev.filter((_, idx) => idx !== indice))
+    setCurrentDescriptions(prev => prev.filter((_, idx) => idx !== indice))
+  }
+
   return (
     <div className="flex flex-col gap-3">
       <div className="relative" ref={searchContainerRef}>
@@ -96,6 +103,7 @@ const AuthorSelector = ({onChange, authors, descriptions}: AuthorSelectorProps) 
             author={author}
             selectedDescription={currentDescriptions?.[idx]}
             onChange={handleDescriptionChange}
+            onRemove={handleRemoveAuthor}
           />
         )))}
       </div>

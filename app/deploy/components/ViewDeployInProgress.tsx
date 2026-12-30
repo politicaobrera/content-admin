@@ -6,6 +6,7 @@ import useArticle from "@/app/articles/hooks/useArticle"
 import { toast } from "react-hot-toast"
 import { Job } from "@/app/types/github"
 import { calculateDuration } from "@/app/utils/time"
+import Button from "@/app/components/Button"
 
 interface ViewDeployInProgressProps {
   runId: number
@@ -14,11 +15,21 @@ interface ViewDeployInProgressProps {
   onCompleted?: () => void
 }
 
+// a partir de este tiempo sin terminar, se muestra el aviso de "esto está tardando
+// más de lo normal" -- un build+deploy normal de este sitio tarda unos 8-9 minutos
+// (17k páginas), así que 12 minutos ya es una señal razonable de que algo no arrancó
+// bien (ej. incidente de GitHub Actions con runners, ver TODO.md)
+const SLOW_WARNING_MS = 12 * 60 * 1000
+
 const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps) => {
     const [jobs, setJobs] = useState<Job[]>([])
     const [loading, setLoading] = useState(true)
     const [completed, setCompleted] = useState(false)
-    const {getProcess, getRun} = useDeploy()
+    const [conclusion, setConclusion] = useState<string | null>(null)
+    const [cancelling, setCancelling] = useState(false)
+    const [startedAt, setStartedAt] = useState<string | null>(null)
+    const [now, setNow] = useState(() => Date.now())
+    const {getProcess, getRun, cancelProcess} = useDeploy()
     const {markPublishedSynced} = useArticle()
     const handledCompletionRef = useRef(false)
 
@@ -42,10 +53,12 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
     const checkRunCompletion = useCallback(async (onComplete: () => void) => {
       if (!runId || handledCompletionRef.current) return;
       const result = await getRun(runId);
+      if (result.data?.created_at) setStartedAt(result.data.created_at);
       if (result.data?.status !== "completed") return;
 
       handledCompletionRef.current = true;
       onComplete();
+      setConclusion(result.data.conclusion ?? null);
 
       if (result.data.conclusion === "success") {
         const syncResult = await markPublishedSynced();
@@ -54,6 +67,10 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
         } else {
           toast.success("Deploy exitoso: se actualizó el estado de las notas publicadas con cambios pendientes");
         }
+      } else if (result.data.conclusion === "cancelled") {
+        toast("Deploy cancelado.", { icon: "🚫" });
+      } else {
+        toast.error("El deploy terminó sin éxito. Revisá el detalle en GitHub Actions.");
       }
       // antes se llamaba router.refresh() acá para que "Procesos anteriores" (Server
       // Component) mueva este run a completado -- pero eso dispara una transición de
@@ -72,19 +89,77 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
       }, 5000);
       return () => clearInterval(interval);
     }, [fetchProgress, checkRunCompletion]);
-  
-    if (loading) return <p>🔄 Cargando progreso...</p>
-    if (jobs.length === 0) return <p>📭 No hay información de progreso.</p>
-  
+
+    // reloj propio para el aviso de "tardando de más" -- independiente del polling de
+    // progreso de arriba, que puede no traer jobs todavía (ver comentario más abajo)
+    useEffect(() => {
+      if (completed) return;
+      const tick = setInterval(() => setNow(Date.now()), 15000);
+      return () => clearInterval(tick);
+    }, [completed]);
+
+    const handleCancel = async () => {
+      if (!window.confirm("¿Cancelar este deploy en curso? Los cambios no se van a publicar.")) return;
+      setCancelling(true);
+      const result = await cancelProcess(runId);
+      if (result.error) {
+        toast.error(result.error.message);
+        setCancelling(false);
+        return;
+      }
+      // GitHub acepta la cancelación de forma asíncrona (202) -- el polling de arriba
+      // sigue viendo el run como en curso hasta que GitHub termina de procesarla, así
+      // que no se asume completado acá, solo se avisa y se sigue esperando
+      toast.success("Cancelación enviada. Puede tardar unos segundos en reflejarse.");
+    };
+
+    const elapsedMs = startedAt ? now - new Date(startedAt).getTime() : 0;
+    const isSlow = !completed && elapsedMs > SLOW_WARNING_MS;
+
+    // antes esto cortaba acá ("No hay información de progreso") sin mostrar el botón
+    // de cancelar -- pero un run que quedó "Waiting for a runner" (ver TODO.md, caso
+    // real de un incidente de GitHub Actions) todavía no tiene jobs reportados, así que
+    // justo en ese estado el usuario se quedaba sin forma de cancelarlo desde acá
+    const hasNoJobsYet = !loading && jobs.length === 0;
+
     return (
       <div className="flex flex-col gap-4">
         <h2 className="text-2xl font-bold">Proceso Actual</h2>
-        {completed && (
+
+        {loading && <p>🔄 Cargando progreso...</p>}
+
+        {completed && conclusion === "success" && (
           <p className="text-green-700 font-semibold">
             ✅ Proceso completado. Podés ver el resultado en &quot;Procesos anteriores&quot; recargando la página.
           </p>
         )}
-        {/* <h3>📊 Progreso del Workflow</h3> */}
+        {completed && conclusion === "cancelled" && (
+          <p className="text-gray-700 font-semibold">
+            🚫 Deploy cancelado. Los cambios no se publicaron -- podés lanzar uno nuevo cuando quieras.
+          </p>
+        )}
+        {completed && conclusion !== "success" && conclusion !== "cancelled" && (
+          <p className="text-red-700 font-semibold">
+            ❌ El deploy terminó sin éxito ({conclusion ?? "desconocido"}). Revisá el detalle en GitHub Actions.
+          </p>
+        )}
+
+        {!completed && isSlow && (
+          <div className="flex flex-col gap-1 border-2 border-yellow-500 bg-yellow-50 rounded-md p-3">
+            <p className="font-semibold">⚠️ Esto está tardando más de lo normal.</p>
+            <p className="text-sm">
+              Un deploy normal tarda unos 8-9 minutos. Si pasaron más de 12 y sigue sin avanzar,
+              puede ser un problema de GitHub Actions (no de tu nota ni de este sitio) —
+              revisá <a href="https://www.githubstatus.com" target="_blank" rel="noopener noreferrer" className="underline">githubstatus.com</a>.
+              Si confirmás que está colgado, podés cancelarlo con el botón de abajo y reintentar en unos minutos.
+            </p>
+          </div>
+        )}
+
+        {hasNoJobsYet && !completed && (
+          <p>📭 Todavía no hay jobs corriendo (puede estar esperando que GitHub le asigne un runner).</p>
+        )}
+
         {jobs.map((job) => (
           <div key={job.id} className="flex flex-col gap-2">
             <h4 className="text-xl font-bold">🛠 {job.name}</h4>
@@ -97,6 +172,12 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
             </ul>
           </div>
         ))}
+
+        {!completed && (
+          <Button danger disabled={cancelling} onClick={handleCancel}>
+            {cancelling ? "Cancelando..." : "Cancelar deploy"}
+          </Button>
+        )}
       </div>
     )
 }

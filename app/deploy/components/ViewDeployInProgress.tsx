@@ -26,7 +26,11 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
     const [loading, setLoading] = useState(true)
     const [completed, setCompleted] = useState(false)
     const [conclusion, setConclusion] = useState<string | null>(null)
-    const [cancelling, setCancelling] = useState(false)
+    // 'requesting': se está mandando el POST de cancelación a GitHub (dura milisegundos).
+    // 'requested': GitHub ya aceptó el pedido (202) pero todavía no reflejó el run como
+    // cancelado -- puede tardar un rato en reflejarse, así que el botón queda deshabilitado
+    // con un texto distinto a "Cancelando..." para no dar la impresión de que quedó colgado
+    const [cancelState, setCancelState] = useState<'idle' | 'requesting' | 'requested'>('idle')
     const [startedAt, setStartedAt] = useState<string | null>(null)
     const [now, setNow] = useState(() => Date.now())
     const {getProcess, getRun, cancelProcess} = useDeploy()
@@ -100,17 +104,23 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
 
     const handleCancel = async () => {
       if (!window.confirm("¿Cancelar este deploy en curso? Los cambios no se van a publicar.")) return;
-      setCancelling(true);
+      setCancelState('requesting');
       const result = await cancelProcess(runId);
       if (result.error) {
         toast.error(result.error.message);
-        setCancelling(false);
+        setCancelState('idle');
         return;
       }
       // GitHub acepta la cancelación de forma asíncrona (202) -- el polling de arriba
-      // sigue viendo el run como en curso hasta que GitHub termina de procesarla, así
-      // que no se asume completado acá, solo se avisa y se sigue esperando
-      toast.success("Cancelación enviada. Puede tardar unos segundos en reflejarse.");
+      // sigue viendo el run como en curso hasta que GitHub termina de procesarla (puede
+      // tardar bastante más que unos segundos, sobre todo en un incidente de runners
+      // como el que motivó este botón), así que no se asume completado acá, solo se
+      // avisa y se sigue esperando -- 'requested' deja el botón deshabilitado pero con
+      // un texto que deja claro que el pedido YA se mandó, en vez de "Cancelando..."
+      // indefinidamente (que daba la impresión de que la cancelación en sí había
+      // quedado colgada)
+      setCancelState('requested');
+      toast.success("Cancelación enviada. Puede tardar un rato en reflejarse del lado de GitHub.");
     };
 
     const elapsedMs = startedAt ? now - new Date(startedAt).getTime() : 0;
@@ -156,7 +166,14 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
           </div>
         )}
 
-        {hasNoJobsYet && !completed && (
+        {cancelState === 'requested' && !completed && (
+          <p className="text-sm text-gray-600">
+            🚫 Ya se mandó el pedido de cancelación. GitHub puede tardar un rato en confirmarlo --
+            esta pantalla se va a actualizar sola apenas lo haga.
+          </p>
+        )}
+
+        {cancelState !== 'requested' && hasNoJobsYet && !completed && (
           <p>📭 Todavía no hay jobs corriendo (puede estar esperando que GitHub le asigne un runner).</p>
         )}
 
@@ -181,8 +198,12 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
         ))}
 
         {!completed && (
-          <Button danger disabled={cancelling} onClick={handleCancel}>
-            {cancelling ? "Cancelando..." : "Cancelar deploy"}
+          <Button danger disabled={cancelState !== 'idle'} onClick={handleCancel}>
+            {cancelState === 'requesting'
+              ? "Cancelando..."
+              : cancelState === 'requested'
+                ? "Cancelación enviada, esperando a GitHub..."
+                : "Cancelar deploy"}
           </Button>
         )}
       </div>

@@ -9,9 +9,12 @@ import { calculateDuration } from "@/app/utils/time"
 
 interface ViewDeployInProgressProps {
   runId: number
+  // avisa al padre (StartNewDeploy) que este run terminó, para que pueda volver a
+  // habilitar el botón de lanzar un deploy nuevo
+  onCompleted?: () => void
 }
 
-const ViewDeployInProgress = ({ runId }: ViewDeployInProgressProps) => {
+const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps) => {
     const [jobs, setJobs] = useState<Job[]>([])
     const [loading, setLoading] = useState(true)
     const [completed, setCompleted] = useState(false)
@@ -58,7 +61,8 @@ const ViewDeployInProgress = ({ runId }: ViewDeployInProgressProps) => {
       // transición está en vuelo (esperando el RSC payload) los clicks en el sidebar
       // quedan en cola y parecen no responder. Se resuelve localmente en su lugar.
       setCompleted(true);
-    }, [runId, getRun, markPublishedSynced]);
+      onCompleted?.();
+    }, [runId, getRun, markPublishedSynced, onCompleted]);
 
     useEffect(() => {
       fetchProgress();

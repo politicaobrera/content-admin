@@ -1,7 +1,8 @@
+import getDeployActions from "@/app/actions/data/deploy/getDeployActions";
 import getDeployProcess from "@/app/actions/data/deploy/getDeployProcess";
 import getDeployRun from "@/app/actions/data/deploy/getDeployRun";
 import throwDeployProcess from "@/app/actions/data/deploy/throwDeployProcess";
-import { GitHubWorkflowJobs, Workflow } from "@/app/types/github";
+import { GitHubWorkflowJobs, GitHubWorkflowRuns, Workflow } from "@/app/types/github";
 import { iResponseOne } from "@/app/types/responses";
 
 export default function useDeploy(){
@@ -20,6 +21,11 @@ export default function useDeploy(){
     return {data, error};
   }
 
-  return {throwProcess, getProcess, getRun}
+  const getActions = async () : Promise<iResponseOne<GitHubWorkflowRuns>> => {
+    const {data, error} = await getDeployActions();
+    return {data, error};
+  }
+
+  return {throwProcess, getProcess, getRun, getActions}
 
 }

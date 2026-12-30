@@ -1,3 +1,5 @@
+'use server'
+
 import { GitHubWorkflowRuns } from "@/app/types/github";
 import { iResponseOne } from "@/app/types/responses";
 

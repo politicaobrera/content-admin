@@ -1,7 +1,6 @@
 import getDeployActions from "@/app/actions/data/deploy/getDeployActions"
 import StartNewDeploy from "./StartNewDeploy"
 import { Workflow } from "@/app/types/github"
-import ViewDeployInProgress from "./ViewDeployInProgress"
 import Separator from "@/app/components/layout/Separator"
 
 const Deploy = async () => {
@@ -11,12 +10,12 @@ const Deploy = async () => {
 
   return (
     <div className="mt-5 flex flex-col gap-2 mx-auto w-4/6">
-      <StartNewDeploy />
-      {
-        inProgress && inProgress?.length > 0 && (
-          <ViewDeployInProgress runId={inProgress[0].id}/>
-        )
-      }
+      {/* el panel de progreso vive adentro de StartNewDeploy (un solo componente
+          cliente decide cuál run mostrar: el que ya estaba corriendo al cargar la
+          página, o el que esta pestaña acaba de lanzar) -- evita mostrar dos paneles
+          a la vez y evita un router.refresh() que trabe la navegación del sidebar
+          mientras hay un deploy en curso (ver comentario en StartNewDeploy.tsx) */}
+      <StartNewDeploy initialRunId={inProgress?.[0]?.id ?? null} />
       <Separator />
       <div className="flex flex-col gap-1 mt-2">
       <h2 className="text-2xl font-bold">Procesos anteriores</h2>

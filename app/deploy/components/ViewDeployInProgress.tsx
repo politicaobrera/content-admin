@@ -163,13 +163,20 @@ const ViewDeployInProgress = ({ runId, onCompleted }: ViewDeployInProgressProps)
         {jobs.map((job) => (
           <div key={job.id} className="flex flex-col gap-2">
             <h4 className="text-xl font-bold">🛠 {job.name}</h4>
-            <ul>
-              {job.steps.map((step, index) => (
-                <li key={index}>
-                  {step.name} → {step.status === "completed" ? "✅ in "+calculateDuration(step.started_at, step.completed_at)+"s" : step.status === "in_progress" ? "⏳" : "🕒"}
-                </li>
-              ))}
-            </ul>
+            {/* GitHub puede reportar el job antes de tener sus steps resueltos (ej.
+                recién asignado a un runner, todavía arrancando) -- sin este caso, acá
+                no se mostraba nada y parecía que la pantalla se había "vaciado" */}
+            {job.steps.length === 0 ? (
+              <p className="text-sm text-gray-600">🕒 Arrancando (esperando los pasos del job)...</p>
+            ) : (
+              <ul>
+                {job.steps.map((step, index) => (
+                  <li key={index}>
+                    {step.name} → {step.status === "completed" ? "✅ in "+calculateDuration(step.started_at, step.completed_at)+"s" : step.status === "in_progress" ? "⏳" : "🕒"}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         ))}
 
